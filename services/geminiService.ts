@@ -1,7 +1,7 @@
 import { GoogleGenAI, HarmBlockThreshold, HarmCategory, GenerateContentResponse } from "@google/genai";
 import { StrategyConfig, Requirement, StrategyOption } from "../types";
 
-const apiKey = process.env.API_KEY || '';
+const apiKey = import.meta.env.VITE_GEMINI_API_KEY || '';
 
 const ai = new GoogleGenAI({ apiKey });
 
@@ -595,6 +595,13 @@ Please rewrite the proposal in Korean incorporating the refinement instructions 
     prompt = `
 Based on the following UX Strategy, write a full project proposal in Korean.
 
+**CRITICAL INSTRUCTION FOR TABLES**:
+- When creating tables (especially Competitor Comparison), you MUST use valid Markdown table syntax with proper newlines.
+- Example:
+| 구분 | 내용 |
+| :--- | :--- |
+| 항목1 | 설명1 |
+
 Sections:
 1. **제안 개요 (Executive Summary)**
    - Impact Summary
@@ -602,9 +609,9 @@ Sections:
 2. **사업의 이해 및 분석 (Understanding & Analysis)**
    - Market/Competitor Analysis based on strategy
    - **경쟁사 비교 분석 (Competitor Comparison)**:
-     - Must include a **Markdown Table** comparing key competitors.
-     - Columns: 구분(Category), 경쟁사 A, 경쟁사 B, 제안사(Our Proposal).
-     - Rows: 서비스(Service), 디자인/UX(Design), 콘텐츠(Content), 차별화 요소(Differentiator).
+     - Must include a **Markdown Table** (605 line check) comparing key competitors.
+     - Columns: 구분, 경쟁사 A (바디프랜드), 경쟁사 B (코웨이), 제안사 (세라젬 고도화안).
+     - Ensure each row is on a new line.
    - Target Persona & Interview Insights
 3. **제안 전략 (Proposed Strategy)**
    - UI/UX Concept

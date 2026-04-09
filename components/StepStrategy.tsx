@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { AppState, Strategy, StrategyConfig, Requirement, StrategyOption, StrategySelection } from '../types';
 import { generateStrategy, recommendConfig, generateRequirements, generateStrategyOptions } from '../services/geminiService';
 import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import { Loader2, ChevronRight, History, Sparkles, Layout, Target, Palette, Cpu, ChevronDown, ChevronUp, Wand2, ListChecks, Split, FileText, CheckSquare, Square, ArrowRight, RefreshCw, MessageSquarePlus, BookOpen, Search, Compass, Layers, Users, Code, MessageCircle, CopyPlus, Edit3, Save, RotateCcw, Play, Link, AlertTriangle, Plus, X, Check, AlignLeft, Info, Globe, Settings, MousePointerClick } from 'lucide-react';
 
 interface Props {
@@ -258,21 +259,21 @@ export const StepStrategy: React.FC<Props> = ({ appState, setAppState, onNext, o
                 {internalStep === 'config' && (
                   <div className="space-y-8 animate-fade-in">
                      <div className="relative">
-                        <label className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-1 block">프로젝트 명 (Project Name)</label>
+                        <label className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-2 block ml-1">프로젝트 명 (Project Name)</label>
                         <div className="flex gap-2">
                           <input 
                             type="text" 
                             value={config.projectName}
                             onChange={(e) => setConfig({...config, projectName: e.target.value})}
                             placeholder="프로젝트 명을 입력하세요..."
-                            className="glass-input flex-1 px-4 py-2.5 rounded-xl font-medium text-slate-900 outline-none"
+                            className="glass-input flex-1 px-4 py-3 rounded-2xl font-bold text-slate-900 outline-none shadow-sm"
                           />
                           <button 
                             onClick={handleMagicFill}
                             disabled={isMagicFilling}
-                            className="bg-gradient-to-br from-purple-500 to-indigo-500 text-white px-3 rounded-xl shadow-lg shadow-purple-500/30 hover:shadow-purple-500/50 transition-all active:scale-95"
+                            className="w-14 h-14 bg-gradient-to-br from-indigo-500 to-purple-600 text-white rounded-2xl shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/50 transition-all active:scale-95 flex items-center justify-center shrink-0"
                           >
-                             {isMagicFilling ? <Loader2 className="animate-spin" /> : <Sparkles />}
+                             {isMagicFilling ? <Loader2 className="animate-spin" size={20} /> : <Sparkles size={20} />}
                           </button>
                         </div>
                      </div>
@@ -282,20 +283,20 @@ export const StepStrategy: React.FC<Props> = ({ appState, setAppState, onNext, o
                            <Layout size={18} className="text-indigo-600"/> 기본 정보 (Basics)
                         </h3>
                         <div>
-                          <label className="text-sm font-semibold text-slate-700 mb-1 block">산업군</label>
-                          <select className="glass-input w-full px-4 py-2.5 rounded-xl text-sm" value={INDUSTRIES.includes(config.industry) ? config.industry : '__custom__'} onChange={(e) => setConfig({...config, industry: e.target.value === '__custom__' ? '' : e.target.value})}>
+                          <label className="text-sm font-bold text-slate-700 mb-2 block ml-1">산업군</label>
+                          <select className="glass-input w-full px-4 py-3 rounded-2xl text-sm font-medium" value={INDUSTRIES.includes(config.industry) ? config.industry : '__custom__'} onChange={(e) => setConfig({...config, industry: e.target.value === '__custom__' ? '' : e.target.value})}>
                             {INDUSTRIES.map(i => <option key={i} value={i}>{i}</option>)}
                             <option value="__custom__">직접 입력</option>
                           </select>
-                          {!INDUSTRIES.includes(config.industry) && <input type="text" className="glass-input w-full mt-2 px-4 py-2 rounded-xl text-sm" value={config.industry} onChange={e => setConfig({...config, industry: e.target.value})} placeholder="산업군 입력..." autoFocus />}
+                          {!INDUSTRIES.includes(config.industry) && <input type="text" className="glass-input w-full mt-3 px-4 py-3 rounded-2xl text-sm" value={config.industry} onChange={e => setConfig({...config, industry: e.target.value})} placeholder="산업군 입력..." autoFocus />}
                         </div>
                         <div>
-                          <label className="text-sm font-semibold text-slate-700 mb-1 block">프로젝트 유형</label>
-                          <select className="glass-input w-full px-4 py-2.5 rounded-xl text-sm" value={TYPES.includes(config.projectType) ? config.projectType : '__custom__'} onChange={(e) => setConfig({...config, projectType: e.target.value === '__custom__' ? '' : e.target.value})}>
+                          <label className="text-sm font-bold text-slate-700 mb-2 block ml-1">프로젝트 유형</label>
+                          <select className="glass-input w-full px-4 py-3 rounded-2xl text-sm font-medium" value={TYPES.includes(config.projectType) ? config.projectType : '__custom__'} onChange={(e) => setConfig({...config, projectType: e.target.value === '__custom__' ? '' : e.target.value})}>
                             {TYPES.map(t => <option key={t} value={t}>{t}</option>)}
                             <option value="__custom__">직접 입력</option>
                           </select>
-                          {!TYPES.includes(config.projectType) && <input type="text" className="glass-input w-full mt-2 px-4 py-2 rounded-xl text-sm" value={config.projectType} onChange={e => setConfig({...config, projectType: e.target.value})} placeholder="유형 입력..." autoFocus />}
+                          {!TYPES.includes(config.projectType) && <input type="text" className="glass-input w-full mt-3 px-4 py-3 rounded-2xl text-sm" value={config.projectType} onChange={e => setConfig({...config, projectType: e.target.value})} placeholder="유형 입력..." autoFocus />}
                         </div>
                      </div>
 
@@ -306,13 +307,13 @@ export const StepStrategy: React.FC<Props> = ({ appState, setAppState, onNext, o
                         
                         {/* KPIs with Custom Input */}
                         <div>
-                           <label className="text-sm font-semibold text-slate-700 mb-2 block">핵심 지표 (KPIs)</label>
+                           <label className="text-sm font-bold text-slate-700 mb-3 block ml-1">핵심 지표 (KPIs)</label>
                            <div className="flex flex-wrap gap-2">
                              {KPIS.map(k => (
-                               <button key={k} onClick={() => toggleSelection('kpis', k)} className={`text-xs font-bold px-3 py-1.5 rounded-full border transition-all ${config.kpis.includes(k) ? 'bg-rose-500 border-rose-500 text-white shadow-md shadow-rose-500/30' : 'bg-white border-slate-200 text-slate-500 hover:border-slate-300'}`}>{k}</button>
+                               <button key={k} onClick={() => toggleSelection('kpis', k)} className={`text-xs font-bold px-4 py-2 rounded-full border transition-all ${config.kpis.includes(k) ? 'bg-indigo-600 border-indigo-600 text-white shadow-md shadow-indigo-500/30' : 'bg-white border-slate-200 text-slate-500 hover:border-slate-300'}`}>{k}</button>
                              ))}
                              {config.kpis.filter(k => !KPIS.includes(k)).map(k => (
-                                <button key={k} onClick={() => toggleSelection('kpis', k)} className="text-xs font-bold px-3 py-1.5 rounded-full border bg-rose-500 border-rose-500 text-white flex items-center gap-1 shadow-md shadow-rose-500/30">
+                                <button key={k} onClick={() => toggleSelection('kpis', k)} className="text-xs font-bold px-4 py-2 rounded-full border bg-indigo-600 border-indigo-600 text-white flex items-center gap-1 shadow-md shadow-indigo-500/30">
                                   {k} <X size={12} className="opacity-70"/>
                                 </button>
                              ))}
@@ -714,6 +715,7 @@ export const StepStrategy: React.FC<Props> = ({ appState, setAppState, onNext, o
                       ) : (
                         <div className="max-w-4xl mx-auto">
                            <ReactMarkdown 
+                              remarkPlugins={[remarkGfm]}
                               components={{
                                  h1: ({node, ...props}) => <h1 className="text-2xl font-extrabold text-slate-900 mb-6 pb-2 border-b-2 border-slate-100" id={slugify(extractTextFromChildren(props.children))} {...props} />,
                                  h2: ({node, ...props}) => <h2 className="text-xl font-bold text-slate-800 mt-8 mb-4 flex items-center gap-2" id={slugify(extractTextFromChildren(props.children))} {...props} />,

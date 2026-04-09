@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { AppState, ProposalVersion } from '../types';
 import { generateProposal } from '../services/geminiService';
-import { Loader2, Send, Undo2, ChevronRight, Edit3, FileText, CheckCircle2, History, AlertTriangle, X } from 'lucide-react';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import { Loader2, Send, Undo2, ChevronRight, Edit3, FileText, CheckCircle2, History, AlertTriangle, X, Check, Type } from 'lucide-react';
 
 interface Props {
   appState: AppState;
@@ -15,6 +17,7 @@ export const StepProposal: React.FC<Props> = ({ appState, setAppState, onNext, o
   const [isLoading, setIsLoading] = useState(false);
   const [localContent, setLocalContent] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
   
   const currentStrategy = appState.strategies.find(s => s.id === appState.selectedStrategyId);
   const currentProposal = appState.proposalVersions.find(v => v.id === appState.currentProposalVersionId);
@@ -75,16 +78,20 @@ export const StepProposal: React.FC<Props> = ({ appState, setAppState, onNext, o
                <p className="text-xs text-slate-500 font-medium">최종 제안 내용을 다듬고 완성하세요.</p>
             </div>
           </div>
-          <button 
-            onClick={saveManualEdits}
-            disabled={localContent === currentProposal?.content}
-            className="text-xs font-bold bg-white border border-slate-200 px-4 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-600 hover:border-indigo-200 transition-all disabled:opacity-50"
-          >
-            편집 저장
-          </button>
+          <div className="flex items-center gap-2">
+            <button 
+              onClick={() => {
+                if (isEditing) saveManualEdits();
+                setIsEditing(!isEditing);
+              }}
+              className="text-xs font-bold text-slate-500 hover:text-indigo-600 flex items-center gap-1.5 px-3 py-2 bg-white rounded-xl shadow-sm transition-all border border-slate-200"
+            >
+              {isEditing ? <><Check size={14} /> 편집 완료</> : <><Edit3 size={14} /> 직접 편집</>}
+            </button>
+          </div>
         </div>
         
-        <div className="flex-1 relative bg-white/40">
+        <div className="flex-1 relative bg-white/40 min-h-0">
            {isLoading && (
             <div className="absolute inset-0 bg-white/80 z-20 flex flex-col items-center justify-center backdrop-blur-sm">
               <Loader2 className="animate-spin text-indigo-600 mb-4" size={48} />
@@ -92,12 +99,36 @@ export const StepProposal: React.FC<Props> = ({ appState, setAppState, onNext, o
               <p className="text-slate-500 text-sm">전략을 설득력 있는 제안서로 변환하고 있습니다.</p>
             </div>
            )}
-           <textarea
-             className="w-full h-full p-10 resize-none outline-none font-mono text-sm text-slate-800 leading-loose bg-transparent"
-             value={localContent}
-             onChange={(e) => setLocalContent(e.target.value)}
-             placeholder={isLoading ? "" : "제안서 생성을 시작하려면 AI에게 요청하거나 잠시 기다려주세요..."}
-           />
+            {!isEditing ? (
+              <div className="absolute inset-0 p-10 overflow-y-auto">
+                <div className="max-w-4xl mx-auto prose prose-slate max-w-none">
+                  <ReactMarkdown 
+                    remarkPlugins={[remarkGfm]}
+                    components={{
+                      table: ({node, ...props}) => <div className="overflow-x-auto my-6 rounded-lg border border-slate-200 shadow-sm"><table className="min-w-full text-sm text-left" {...props} /></div>,
+                      thead: ({node, ...props}) => <thead className="bg-slate-50 border-b border-slate-200 text-slate-700 font-bold" {...props} />,
+                      tbody: ({node, ...props}) => <tbody className="divide-y divide-slate-100 bg-white/50" {...props} />,
+                      tr: ({node, ...props}) => <tr className="hover:bg-slate-50/50 transition-colors" {...props} />,
+                      th: ({node, ...props}) => <th className="px-4 py-3 font-bold text-slate-800" {...props} />,
+                      td: ({node, ...props}) => <td className="px-4 py-3 text-slate-600 align-top" {...props} />,
+                      h1: ({node, ...props}) => <h1 className="text-3xl font-extrabold text-slate-900 mb-8 pb-4 border-b-2 border-slate-200" {...props} />,
+                      h2: ({node, ...props}) => <h2 className="text-xl font-bold text-slate-800 mt-10 mb-5 border-l-4 border-indigo-500 pl-4" {...props} />,
+                      h3: ({node, ...props}) => <h3 className="text-lg font-bold text-indigo-700 mt-6 mb-3" {...props} />,
+                      p: ({node, ...props}) => <p className="text-slate-600 leading-relaxed mb-4 text-justify" {...props} />,
+                    }}
+                  >
+                    {localContent}
+                  </ReactMarkdown>
+                </div>
+              </div>
+            ) : (
+              <textarea
+                className="w-full h-full p-10 resize-none outline-none font-mono text-sm text-slate-800 leading-loose bg-transparent"
+                value={localContent}
+                onChange={(e) => setLocalContent(e.target.value)}
+                placeholder={isLoading ? "" : "제안서 생성을 시작하려면 AI에게 요청하거나 잠시 기다려주세요..."}
+              />
+            )}
         </div>
 
         {/* AI Refine Bar */}

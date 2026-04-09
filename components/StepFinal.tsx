@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
-import { AppState } from '../types';
+import { Step, AppState, Resource, Strategy, ProposalVersion } from '../types';
 import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import { marked } from 'marked';
 import { Download, Copy, Check, FileText, ArrowLeft, Star } from 'lucide-react';
 
 interface Props {
@@ -20,31 +22,90 @@ export const StepFinal: React.FC<Props> = ({ appState, onRestart }) => {
   };
 
   const handleDownloadMD = () => {
-    const blob = new Blob([content], { type: 'text/markdown' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'ux_proposal.md';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    console.log("Markdown download triggered");
+    try {
+      const projectName = appState.strategies.find(s=>s.id === appState.selectedStrategyId)?.config.projectName || 'ux_proposal';
+      const safeFileName = projectName.replace(/[/\\?%*:|"<>]/g, '-');
+      
+      const blob = new Blob(['\ufeff', content], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.style.display = 'none';
+      a.href = url;
+      a.download = `${safeFileName}.md`;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 100);
+      console.log("Download initiated for:", safeFileName);
+    } catch (err) {
+      console.error("MD Download Error:", err);
+      alert("파일 다운로드 중 오류가 발생했습니다.");
+    }
   };
 
   const handleDownloadDoc = () => {
-    const htmlContent = `
-      <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
-      <head><meta charset="utf-8"><title>UX Proposal</title></head><body><pre style="white-space: pre-wrap; font-family: 'Calibri', sans-serif;">${content}</pre></body></html>
-    `;
-    const blob = new Blob(['\ufeff', htmlContent], { type: 'application/msword' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'ux_proposal.doc';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    console.log("DOC download triggered");
+    try {
+      // Generate styled HTML from Markdown (Sync check)
+      const bodyHtml = marked.parse(content, { gfm: true, breaks: true });
+      const cleanHtml = typeof bodyHtml === 'string' ? bodyHtml : (bodyHtml as any).innerHTML || '';
+
+      const projectName = appState.strategies.find(s=>s.id === appState.selectedStrategyId)?.config.projectName || 'ux_proposal';
+      const safeFileName = projectName.replace(/[/\\?%*:|"<>]/g, '-');
+      
+      const htmlContent = `
+        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+        <head>
+          <meta charset="utf-8">
+          <style>
+            body { 
+              font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', 'Segoe UI', sans-serif; 
+              line-height: 1.8; 
+              color: #334155; 
+              padding: 50pt;
+            }
+            h1 { color: #0f172a; font-size: 28pt; border-bottom: 3pt solid #4f46e5; padding-bottom: 10pt; margin-bottom: 30pt; font-weight: bold; }
+            h2 { color: #1e293b; font-size: 20pt; border-left: 6pt solid #4f46e5; padding-left: 15pt; margin-top: 40pt; margin-bottom: 20pt; font-weight: bold; }
+            h3 { color: #4f46e5; font-size: 16pt; margin-top: 30pt; margin-bottom: 15pt; font-weight: bold; }
+            p { margin-bottom: 15pt; text-align: justify; font-size: 11pt; color: #475569; }
+            table { border-collapse: collapse; width: 100%; margin: 25pt 0; border: 1pt solid #e2e8f0; }
+            th { background-color: #f8fafc; color: #1e1b4b; font-weight: bold; border: 1pt solid #e2e8f0; padding: 12pt; text-align: left; }
+            td { border: 1pt solid #e2e8f0; padding: 12pt; vertical-align: top; color: #475569; }
+            blockquote { border-left: 4pt solid #4f46e5; padding: 15pt 20pt; background-color: #f1f5f9; font-style: italic; margin: 25pt 0; }
+          </style>
+        </head>
+        <body>
+          <div class="content">
+            ${cleanHtml}
+          </div>
+          <div style="margin-top: 50pt; border-top: 1pt solid #e2e8f0; padding-top: 20pt; font-size: 9pt; color: #94a3b8;">
+            <p>UX Proposal Agent | Generated on ${new Date().toLocaleDateString()}</p>
+          </div>
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob(['\ufeff', htmlContent], { type: 'application/msword;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.style.display = 'none';
+      a.href = url;
+      a.download = `${safeFileName}.doc`;
+      document.body.appendChild(a);
+      a.click();
+      
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 100);
+      console.log("DOC download initiated");
+    } catch (err) {
+      console.error("DOC Download Error:", err);
+      alert("Word 문서 생성 중 오류가 발생했습니다.");
+    }
   };
 
   return (
@@ -99,6 +160,7 @@ export const StepFinal: React.FC<Props> = ({ appState, onRestart }) => {
 
              <div className="prose prose-slate max-w-none">
                 <ReactMarkdown
+                   remarkPlugins={[remarkGfm]}
                    components={{
                     h1: ({node, ...props}) => <h1 className="text-4xl font-extrabold text-slate-900 mb-8 pb-4 border-b-4 border-slate-900 leading-tight tracking-tight" {...props} />,
                     h2: ({node, ...props}) => <h2 className="text-2xl font-bold text-slate-800 mt-12 mb-6 flex items-center gap-3 border-l-4 border-indigo-600 pl-4" {...props} />,

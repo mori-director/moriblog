@@ -134,17 +134,17 @@ export const StepResources: React.FC<Props> = ({
 
   // Reusable Settings Control UI
   const SettingsControls = () => (
-    <div className="bg-slate-50/50 p-4 rounded-xl border border-slate-200/50 mb-4">
-      <div className="flex items-center gap-2 mb-3 text-sm font-bold text-slate-800">
+    <div className="bg-slate-50/80 p-5 rounded-2xl border border-slate-200/60 mb-6 shadow-inner">
+      <div className="flex items-center gap-2 mb-4 text-sm font-bold text-slate-800">
         <Settings2 size={16} className="text-indigo-600" />
         AI 분석 설정 (AI Analysis Settings)
       </div>
       
-      <div className="space-y-5">
+      <div className="space-y-6">
         <div>
-          <div className="flex justify-between items-center mb-2">
-             <label className="text-xs font-semibold text-slate-500">Chunk Size (Tokens)</label>
-             <span className="text-xs font-mono bg-white px-2 py-0.5 rounded border border-slate-200 shadow-sm">{chunkSize}</span>
+          <div className="flex justify-between items-center mb-2.5">
+             <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Chunk Size</label>
+             <span className="text-xs font-mono bg-white px-2 py-0.5 rounded border border-slate-200 shadow-sm text-indigo-600 font-bold">{chunkSize}</span>
           </div>
           <input
             type="range"
@@ -153,14 +153,14 @@ export const StepResources: React.FC<Props> = ({
             step="500"
             value={chunkSize}
             onChange={(e) => setChunkSize(Number(e.target.value))}
-            className="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600"
+            className="w-full accent-indigo-600"
           />
         </div>
 
         <div>
-          <div className="flex justify-between items-center mb-2">
-             <label className="text-xs font-semibold text-slate-500">Creativity (Temp)</label>
-             <span className="text-xs font-mono bg-white px-2 py-0.5 rounded border border-slate-200 shadow-sm">{creativity.toFixed(1)}</span>
+          <div className="flex justify-between items-center mb-2.5">
+             <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Creativity</label>
+             <span className="text-xs font-mono bg-white px-2 py-0.5 rounded border border-slate-200 shadow-sm text-purple-600 font-bold">{creativity.toFixed(1)}</span>
           </div>
           <input
             type="range"
@@ -169,9 +169,9 @@ export const StepResources: React.FC<Props> = ({
             step="0.1"
             value={creativity}
             onChange={(e) => setCreativity(Number(e.target.value))}
-            className="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-purple-600"
+            className="w-full accent-purple-600"
           />
-           <div className="flex justify-between text-[10px] text-slate-400 mt-1 uppercase font-bold tracking-wider">
+           <div className="flex justify-between text-[9px] text-slate-400 mt-1.5 font-bold tracking-widest uppercase">
              <span>Precise</span>
              <span>Creative</span>
            </div>
@@ -298,14 +298,14 @@ export const StepResources: React.FC<Props> = ({
               선택 상태 (Status)
             </h3>
             
-            <div className="bg-slate-50/50 p-5 rounded-xl border border-slate-100 mb-4">
+            <div className="bg-slate-50/80 p-5 rounded-2xl border border-slate-200/50 mb-4 shadow-inner">
               <div className="flex justify-between items-center mb-3">
-                <span className="text-sm font-medium text-slate-600">활성 자료</span>
-                <span className="font-bold text-2xl text-indigo-600">{selectedCount}</span>
+                <span className="text-sm font-bold text-slate-600 uppercase tracking-tight">활성 자료</span>
+                <span className="font-extrabold text-2xl text-indigo-600">{selectedCount}</span>
               </div>
-              <div className="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+              <div className="w-full bg-slate-200/60 rounded-full h-3 p-0.5 border border-slate-300/30">
                 <div 
-                  className="bg-indigo-600 h-full rounded-full transition-all duration-500 shadow-[0_0_10px_rgba(79,70,229,0.4)]" 
+                  className="bg-gradient-to-r from-indigo-500 to-purple-500 h-full rounded-full transition-all duration-700 shadow-[0_0_12px_rgba(79,70,229,0.3)]" 
                   style={{ width: `${Math.min((selectedCount / (resources.length || 1)) * 100, 100)}%` }}
                 ></div>
               </div>
