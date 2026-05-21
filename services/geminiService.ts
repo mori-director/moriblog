@@ -226,7 +226,7 @@ export const generateRequirements = async (
   config: StrategyConfig
 ): Promise<Requirement[]> => {
   if (!apiKey) throw new Error("API Key is missing.");
-  const model = 'gemini-3-flash-preview';
+  const model = 'gemini-3-pro-preview';
 
   const prompt = `
   Act as a Lead UX Consultant for a top-tier Digital Agency.
@@ -235,7 +235,7 @@ export const generateRequirements = async (
   **CRITICAL GOAL**: Perform an **exhaustive** analysis to ensure NO requirements are missing.
   
   **INSTRUCTIONS**:
-  1. **Deep Extraction**: Do not just skim. Look for explicit functional requirements, non-functional requirements (performance, security), and implied UX needs.
+  1. **Deep Extraction**: Do not just skim. Look for explicit functional requirements, non-functional requirements (performance, security), and implied UX needs. **You MUST extract AS MANY requirements as possible (aim for at least 15-20 items across all categories). Do not artificially limit the list to 5 items.**
   2. **Ambiguity Handling**: If a requirement is implied but not explicitly stated, YOU MUST INCLUDE IT, but mark it with a lower 'matchRate' (consistency score).
   3. **Gap Analysis**: If the context suggests a feature is needed (e.g., "E-commerce" implies "Cart" and "Payment") but the document doesn't explicitly list it, include it as an "Implied Requirement".
   4. **Categorization**: 
@@ -295,7 +295,7 @@ export const generateStrategyOptions = async (
   instruction?: string // NEW: Optional refinement instruction
 ): Promise<StrategyOption[]> => {
   if (!apiKey) throw new Error("API Key is missing.");
-  const model = 'gemini-3-flash-preview';
+  const model = 'gemini-3-pro-preview';
 
   const reqList = selectedRequirements.map(r => `[${r.code}] ${r.description}`).join('\n');
 
@@ -448,7 +448,7 @@ export const generateStrategy = async (
 ): Promise<string> => {
   if (!apiKey) throw new Error("API Key is missing.");
 
-  const model = 'gemini-3-flash-preview';
+  const model = 'gemini-3-pro-preview';
   
   const systemInstruction = `You are a Senior UX Strategist creating a professional SI Proposal Strategy Document.
 The output MUST be in Korean Markdown format.
@@ -566,7 +566,7 @@ export const generateProposal = async (
 ): Promise<string> => {
   if (!apiKey) throw new Error("API Key is missing.");
 
-  const model = 'gemini-3-flash-preview';
+  const model = 'gemini-3-pro-preview';
   const isRefining = !!currentProposal;
 
   const systemInstruction = `You are a Professional Proposal Writer for a top-tier Digital Agency.
